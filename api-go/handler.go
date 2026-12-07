@@ -6,7 +6,6 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-	"strings"
 )
 
 // NewRouter menyusun semua endpoint.
@@ -42,10 +41,6 @@ func buatRekomendasi(store *Store, w http.ResponseWriter, r *http.Request) {
 	var in Rekomendasi
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeError(w, http.StatusBadRequest, "body harus JSON")
-		return
-	}
-	if strings.TrimSpace(in.NamaPetani) == "" {
-		writeError(w, http.StatusBadRequest, "Nama petani wajib diisi")
 		return
 	}
 
