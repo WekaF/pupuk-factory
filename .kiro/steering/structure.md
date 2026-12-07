@@ -2,19 +2,20 @@
 
 ```
 api-go/
-  main.go            → entry point, port dari env PORT (bawaan 8080)
-  handler.go         → NewRouter (semua endpoint), buatRekomendasi, hitungRingkasan, middleware withRecover/withCORS
-  dosis.go           → tabel dosis dasar + faktor hara, hitungDosis, hitungKarung, jumlahKarung
-  store.go           → tipe Rekomendasi + Store (penyimpanan di memori)
-  handler_test.go, dosis_test.go → test
-  sentry_enabled.go / sentry_disabled.go → integrasi Sentry (build tag "sentry")
+  main.go            → entry point, port dari env PORT (default 8080), http.Server dengan timeout
+  handler.go         → router (semua endpoint), buatRekomendasi, hitungRingkasan, middleware
+  dosis.go           → tabel dosis, hitungDosis, hitungKarung, jumlahKarung
+  store.go           → tipe Rekomendasi + Store (memori)
+  handler_test.go    → test endpoint · dosis_test.go → test fungsi hitung
+  sentry_*.go        → integrasi Sentry (build tag "sentry")
 web-react/
-  src/App.jsx        → form + riwayat (UI tipis, tidak ada logika)
+  src/App.jsx        → form + riwayat (UI tipis)
   src/lib/validasi.mjs (+ .test.mjs) → validasi form
   src/lib/angka.mjs (+ .test.mjs)    → baca angka dari input form
 docs/adr/            → keputusan arsitektur
-.github/             → CI (ci.yml), template PR
+docs/                → DoD, checklist review
+.github/             → CI, template PR (JANGAN diubah agent)
 ```
 
-Peta jenis tiket → file (pengetahuan; aturannya di `AGENTS.md`, alasannya di ADR 0002):
-- Validasi input form (`POST /rekomendasi`) → `api-go/handler.go` + `api-go/handler_test.go` **dan** `web-react/src/lib/validasi.mjs` + `web-react/src/lib/validasi.test.mjs`.
+Peta jenis tiket → file (pengetahuan; aturannya di AGENTS.md):
+- Validasi input form (`POST /rekomendasi`) → `api-go/handler.go` + `api-go/handler_test.go` dan `web-react/src/lib/validasi.mjs` + `web-react/src/lib/validasi.test.mjs` (AGENTS.md aturan 5, ADR 0002).

@@ -1,13 +1,13 @@
 # Tech
 
-- Backend: Go, hanya standard library (`net/http`, `encoding/json`). Tidak ada framework web.
-- Frontend: React + Vite (JavaScript). Logika murni di `src/lib/*.mjs`, dites dengan `node --test`.
-- Perintah wajib, aturan kerja, larangan: lihat `AGENTS.md`.
+- **Backend:** Go 1.23+, hanya standard library (`net/http` dengan pola rute `GET /path/{id}`, `encoding/json`). Tidak ada framework web.
+- **Frontend:** React + Vite (JavaScript, Node ≥ 22.12). Logika murni di `src/lib/*.mjs`, dites dengan `node --test` (tanpa framework test tambahan).
+- **CI:** GitHub Actions (`.github/workflows/`). Padanan GitLab di `.gitlab-ci.yml`.
 
 ## Pola error handling
-- Input pengguna salah → `writeError(w, http.StatusBadRequest, "pesan")`. Data tidak ditemukan → `http.StatusNotFound`. **Jangan panic** untuk input pengguna.
-- Panic tak terduga ditangkap middleware `withRecover` (500); log hanya pesan panic, bukan data request.
+- Go: input tidak valid → `writeError(w, http.StatusBadRequest, "pesan")`; data tidak ada → `http.StatusNotFound`. Jangan `panic` untuk input pengguna.
+- Semua panic ditangkap middleware `withRecover` (500) dan dilaporkan ke Sentry kalau aktif.
 
 ## Test
-- Go: table-driven (`handler_test.go`, `dosis_test.go`), nama kasus bahasa Indonesia, lewat `t.Run`.
-- Setiap bug wajib punya test yang **gagal sebelum perbaikan** dan **lulus sesudahnya**, termasuk kasus berhasil (input benar tetap diterima).
+- Go: table-driven test di `*_test.go`, nama kasus dalam bahasa Indonesia.
+- Setiap bug yang diperbaiki wajib punya test yang **gagal sebelum perbaikan** dan **lulus sesudahnya**, termasuk kasus berhasil (input benar tetap diterima).
