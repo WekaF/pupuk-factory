@@ -9,39 +9,39 @@ Semua pertanyaan ditulis **"ya" = baik**: satu jawaban "tidak" = minta revisi. C
 - **PR infrastruktur/aturan**: dibuat manusia untuk CI, konfigurasi agent, atau file aturan (contoh: PR DoD + checklist ini sendiri). Mengubah file terlarang di atas **memang tujuannya** di jenis PR ini.
 
 ## Kesesuaian
-- [x] Perubahan sesuai tiket dan spec, tidak lebih tidak kurang (tanpa aturan validasi/fitur tambahan)?
-- [x] Branch dan PR hanya mengerjakan satu tiket?
-- [x] Deskripsi PR mengisi semua bagian template (Tiket, Apa yang berubah, Kenapa, Cara menguji, Dibuat oleh)?
-- [x] Semua file yang berubah masih di dalam scope tiket (untuk PR agent/fitur: file terlarang tidak ikut berubah)?
-- [x] Tidak ada dependency baru yang tidak disebut di tiket?
+- [ ] Perubahan sesuai tiket dan spec, tidak lebih tidak kurang (tanpa aturan validasi/fitur tambahan)?
+- [ ] Branch dan PR hanya mengerjakan satu tiket?
+- [ ] Deskripsi PR mengisi semua bagian template (Tiket, Apa yang berubah, Kenapa, Cara menguji, Dibuat oleh)?
+- [ ] Semua file yang berubah masih di dalam scope tiket (untuk PR agent/fitur: file terlarang tidak ikut berubah)?
+- [ ] Tidak ada dependency baru yang tidak disebut di tiket?
 
 ## Khusus PR infrastruktur (`.github/`, konfigurasi agent; untuk PR agent/fitur: *tidak berlaku*)
-- [x] `permissions:` workflow sekecil mungkin (baca saja, kecuali benar-benar perlu menulis)?
-- [x] Teks dari luar (judul/isi PR atau tiket) masuk lewat `env`, bukan ditempel langsung ke skrip?
-- [x] Secret tidak pernah dicetak ke log atau dikirim ke pihak yang tidak disepakati?
-- [x] Pemicu workflow tepat (`pull_request` untuk kode PR; `pull_request_target` hanya untuk job yang tidak menjalankan kode PR)?
-- [x] Versi tool/action dikunci (bukan `@latest`)?
+- [ ] `permissions:` workflow sekecil mungkin (baca saja, kecuali benar-benar perlu menulis)?
+- [ ] Teks dari luar (judul/isi PR atau tiket) masuk lewat `env`, bukan ditempel langsung ke skrip?
+- [ ] Secret tidak pernah dicetak ke log atau dikirim ke pihak yang tidak disepakati?
+- [ ] Pemicu workflow tepat (`pull_request` untuk kode PR; `pull_request_target` hanya untuk job yang tidak menjalankan kode PR)?
+- [ ] Versi tool/action dikunci (bukan `@latest`)?
 
 ## Test
-- [x] Test menguji perilaku (status + isi jawaban), bukan sekadar menjalankan kode — untuk kasus berhasil **dan** ditolak?
-- [x] Ada kasus batas dari kriteria tiket (mis. kosong, hanya spasi, nilai di luar jangkauan)?
-- [x] Test lama tidak diubah atau dihapus supaya lulus?
-- [x] (Uji sabotase, di branch PR) Cek utama dihapus sementara → test relevan **gagal**, dikembalikan → lulus lagi? (dibuktikan reviewer sendiri, bukan hanya laporan agent)
+- [ ] Test menguji perilaku (status + isi jawaban), bukan sekadar menjalankan kode — untuk kasus berhasil **dan** ditolak?
+- [ ] Ada kasus batas dari kriteria tiket (mis. kosong, hanya spasi, nilai di luar jangkauan)?
+- [ ] Test lama tidak diubah atau dihapus supaya lulus?
+- [ ] (Uji sabotase, di branch PR) Cek utama dihapus sementara → test relevan **gagal**, dikembalikan → lulus lagi? (dibuktikan reviewer sendiri, bukan hanya laporan agent)
 
 ## Keamanan & data
-- [x] Kode, log, test, dan deskripsi PR bebas dari secret, token, dan data pribadi (nama petani tidak ditulis ke log)?
-- [x] Input pengguna divalidasi di backend (`api-go`), bukan hanya di frontend?
-- [x] Input tidak valid ditangani tanpa panic?
+- [ ] Kode, log, test, dan deskripsi PR bebas dari secret, token, dan data pribadi (nama petani tidak ditulis ke log)?
+- [ ] Input pengguna divalidasi di backend (`api-go`), bukan hanya di frontend?
+- [ ] Input tidak valid ditangani tanpa panic?
 
 ## Kualitas
-- [x] Pesan error bahasa Indonesia, format `{"error": "pesan"}`, status tepat (400 input salah, 404 data tidak ada)?
-- [x] Kode mengikuti konvensi `AGENTS.md` (Go: `gofmt`, test table-driven nama kasus bahasa Indonesia; React: logika di `src/lib/*.mjs`, `App.jsx` tipis)?
-- [x] Tidak ada logika ganda yang tidak perlu; komentar/kode lama di luar perubahan tidak dihapus?
+- [ ] Pesan error bahasa Indonesia, format `{"error": "pesan"}`, status tepat (400 input salah, 404 data tidak ada)?
+- [ ] Kode mengikuti konvensi `AGENTS.md` (Go: `gofmt`, test table-driven nama kasus bahasa Indonesia; React: logika di `src/lib/*.mjs`, `App.jsx` tipis)?
+- [ ] Tidak ada logika ganda yang tidak perlu; komentar/kode lama di luar perubahan tidak dihapus?
 
 ## Gerbang DoD (centang terakhir)
-- [x] CI di PR hijau (`gh pr checks <branch>` semua lulus)?
-- [x] Bukti test gagal dulu lalu lulus ada di deskripsi PR atau disaksikan langsung reviewer?
-- [x] Tiket tertaut (ID di nama branch atau judul PR)?
+- [ ] CI di PR hijau (`gh pr checks <branch>` semua lulus)?
+- [ ] Bukti test gagal dulu lalu lulus ada di deskripsi PR atau disaksikan langsung reviewer?
+- [ ] Tiket tertaut (ID di nama branch atau judul PR)?
 - **Ringkasan DoD** (`docs/definition-of-done.md` butir 1–9): butir ___ terpenuhi · butir 8 terpenuhi hanya bila keputusan di bawah = approve → baru boleh di-merge.
 
 ## Catatan untuk metrik
