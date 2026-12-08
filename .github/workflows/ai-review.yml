@@ -34,6 +34,10 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
+    # Guard (temuan AI review, PR #17): pull_request (beda dari pull_request_target) menjalankan
+    # workflow dari branch PR, jadi secret hanya boleh terpakai bila PR memang dari repo ini sendiri,
+    # bukan fork — mencegah fork PR membaca MODEL_API_KEY lewat workflow yang diubahnya sendiri.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 8
     continue-on-error: true
     env:
