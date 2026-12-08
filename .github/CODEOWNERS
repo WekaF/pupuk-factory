@@ -1,0 +1,7 @@
+# Ganti WekaF dengan username GitHub pemilik repo.
+# File aturan agent dan workflow CI wajib direview pemilik, supaya agent tidak bisa melonggarkan aturan diam-diam.
+/.github/                  @WekaF
+/AGENTS.md                 @WekaF
+/opencode.jsonc            @WekaF
+/.kiro/steering/           @WekaF
+/docs/checklist-review.md  @WekaF
