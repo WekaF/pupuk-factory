@@ -1,0 +1,9 @@
+name: uji-prt
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+jobs:
+  halo:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "halo dari pull_request_target"
