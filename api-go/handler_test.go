@@ -98,6 +98,21 @@ func TestAmbilRekomendasi(t *testing.T) {
 	}
 }
 
+func TestAmbilRekomendasiTidakAda(t *testing.T) {
+	h := NewRouter(NewStore())
+	kirim(t, h, http.MethodPost, "/rekomendasi", `{"nama_petani":"Bu Sari","komoditas":"jagung","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`)
+
+	rec := kirim(t, h, http.MethodGet, "/rekomendasi/99", "")
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, ingin 404; body %s", rec.Code, rec.Body)
+	}
+	var e map[string]string
+	_ = json.NewDecoder(rec.Body).Decode(&e)
+	if e["error"] != "Rekomendasi tidak ditemukan" {
+		t.Errorf("error = %q, ingin %q", e["error"], "Rekomendasi tidak ditemukan")
+	}
+}
+
 func TestRingkasan(t *testing.T) {
 	h := NewRouter(NewStore())
 	kirim(t, h, http.MethodPost, "/rekomendasi", `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`)
