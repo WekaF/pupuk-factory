@@ -4,13 +4,20 @@
 # (continue-on-error) dan tidak bisa mengubah kode (izin hanya baca isi repo + tulis komentar PR).
 #
 # Pemicu = pull_request (BUKAN pull_request_target): di repo ini, pull_request_target konsisten
-# gagal startup_failure untuk SEMUA workflow (dites dengan workflow minimal tanpa isi pun gagal sama;
-# bukan masalah file/config kita, kemungkinan restriksi platform GitHub untuk repo ini). pull_request
-# terbukti jalan. Trade-off yang disadari: workflow + prompt ini diambil dari branch PR sendiri
-# (bukan selalu dari main), jadi PR bisa saja mengubah instruksi reviewer-nya sendiri. Diterima
-# karena repo ini tidak menerima PR dari fork/kontributor luar (hanya pemilik repo).
-# Aman karena job ini TIDAK menjalankan kode dari PR: diff diambil sebagai teks lewat `gh pr diff`.
-# JANGAN menambah langkah yang menjalankan kode branch PR di workflow ini.
+# gagal startup_failure untuk SEMUA workflow, termasuk workflow pull_request_target minimal tanpa
+# isi apa pun (dibuktikan terpisah lewat PR #13-14 sebelum PR ini dibuka; gh run list --workflow=
+# ai-review.yml menunjukkan 7x startup_failure berturut-turut) — bukan masalah file/config kita,
+# kemungkinan restriksi platform GitHub untuk repo ini. pull_request terbukti jalan.
+#
+# Trade-off yang DISADARI dan DITERIMA (bukan diabaikan): workflow YAML ini (bukan kode aplikasi
+# PR — diff tetap dibaca sebagai teks lewat `gh pr diff`, tidak dieksekusi) ikut dieksekusi dari
+# versi di branch PR, termasuk untuk PR dari repo sendiri (guard di job hanya menolak PR dari
+# fork). Artinya siapa pun dengan akses tulis ke repo bisa mengubah file ini di satu PR untuk
+# membocorkan secret MODEL_API_KEY ke dirinya sendiri. Diterima karena repo ini hanya punya SATU
+# kolaborator (pemilik repo) — tidak ada pihak lain yang bisa dirugikan oleh itu. Kalau repo ini
+# nanti punya kolaborator lain, ganti ke pola yang lebih aman (`environment` + required reviewer,
+# job review di workflow terpisah yang dipicu `workflow_run` dari main, atau pull_request_target
+# bila restriksi platform sudah hilang) sebelum menambah orang.
 #
 # Model: endpoint gaya OpenAI (/chat/completions). Bawaan = DeepSeek lewat router latihan,
 # memakai secret yang sama dengan agent (MODEL_API_KEY). Bisa diganti tanpa mengubah file ini:
