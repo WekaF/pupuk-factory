@@ -3,11 +3,14 @@
 # jawabannya ditulis sebagai KOMENTAR PR. Sifatnya SARAN: job ini tidak memblokir merge
 # (continue-on-error) dan tidak bisa mengubah kode (izin hanya baca isi repo + tulis komentar PR).
 #
-# Pemicu = pull_request_target (BUKAN pull_request): workflow + prompt selalu diambil dari main,
-# sehingga PR tidak bisa mengubah instruksi reviewer-nya sendiri (temuan AI review di gladi).
+# Pemicu = pull_request (BUKAN pull_request_target): di repo ini, pull_request_target konsisten
+# gagal startup_failure untuk SEMUA workflow (dites dengan workflow minimal tanpa isi pun gagal sama;
+# bukan masalah file/config kita, kemungkinan restriksi platform GitHub untuk repo ini). pull_request
+# terbukti jalan. Trade-off yang disadari: workflow + prompt ini diambil dari branch PR sendiri
+# (bukan selalu dari main), jadi PR bisa saja mengubah instruksi reviewer-nya sendiri. Diterima
+# karena repo ini tidak menerima PR dari fork/kontributor luar (hanya pemilik repo).
 # Aman karena job ini TIDAK menjalankan kode dari PR: diff diambil sebagai teks lewat `gh pr diff`.
-# JANGAN menambah langkah yang meng-checkout atau menjalankan kode branch PR di workflow ini.
-# Konsekuensi: perubahan pada file ini baru berlaku setelah di-merge ke main.
+# JANGAN menambah langkah yang menjalankan kode branch PR di workflow ini.
 #
 # Model: endpoint gaya OpenAI (/chat/completions). Bawaan = DeepSeek lewat router latihan,
 # memakai secret yang sama dengan agent (MODEL_API_KEY). Bisa diganti tanpa mengubah file ini:
@@ -16,7 +19,7 @@
 
 name: ai-review
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -54,7 +57,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Checkout BASE branch (main), bukan branch PR: checklist diambil dari versi yang sudah
-          # disetujui. Bawaan pull_request_target memang base; ditulis eksplisit.
+          # disetujui, bukan versi yang mungkin diubah di branch PR. Bawaan pull_request adalah
+          # HEAD branch PR, jadi ref ini WAJIB ditulis eksplisit (beda dari pull_request_target).
           ref: ${{ github.base_ref }}
           persist-credentials: false
 
