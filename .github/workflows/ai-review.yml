@@ -3,11 +3,21 @@
 # jawabannya ditulis sebagai KOMENTAR PR. Sifatnya SARAN: job ini tidak memblokir merge
 # (continue-on-error) dan tidak bisa mengubah kode (izin hanya baca isi repo + tulis komentar PR).
 #
-# Pemicu = pull_request_target (BUKAN pull_request): workflow + prompt selalu diambil dari main,
-# sehingga PR tidak bisa mengubah instruksi reviewer-nya sendiri (temuan AI review di gladi).
-# Aman karena job ini TIDAK menjalankan kode dari PR: diff diambil sebagai teks lewat `gh pr diff`.
-# JANGAN menambah langkah yang meng-checkout atau menjalankan kode branch PR di workflow ini.
-# Konsekuensi: perubahan pada file ini baru berlaku setelah di-merge ke main.
+# Pemicu = pull_request (BUKAN pull_request_target): di repo ini, pull_request_target konsisten
+# gagal startup_failure untuk SEMUA workflow, termasuk workflow pull_request_target minimal tanpa
+# isi apa pun (dibuktikan terpisah lewat PR #13-14 sebelum PR ini dibuka; gh run list --workflow=
+# ai-review.yml menunjukkan 7x startup_failure berturut-turut) — bukan masalah file/config kita,
+# kemungkinan restriksi platform GitHub untuk repo ini. pull_request terbukti jalan.
+#
+# Trade-off yang DISADARI dan DITERIMA (bukan diabaikan): workflow YAML ini (bukan kode aplikasi
+# PR — diff tetap dibaca sebagai teks lewat `gh pr diff`, tidak dieksekusi) ikut dieksekusi dari
+# versi di branch PR, termasuk untuk PR dari repo sendiri (guard di job hanya menolak PR dari
+# fork). Artinya siapa pun dengan akses tulis ke repo bisa mengubah file ini di satu PR untuk
+# membocorkan secret MODEL_API_KEY ke dirinya sendiri. Diterima karena repo ini hanya punya SATU
+# kolaborator (pemilik repo) — tidak ada pihak lain yang bisa dirugikan oleh itu. Kalau repo ini
+# nanti punya kolaborator lain, ganti ke pola yang lebih aman (`environment` + required reviewer,
+# job review di workflow terpisah yang dipicu `workflow_run` dari main, atau pull_request_target
+# bila restriksi platform sudah hilang) sebelum menambah orang.
 #
 # Model: endpoint gaya OpenAI (/chat/completions). Bawaan = DeepSeek lewat router latihan,
 # memakai secret yang sama dengan agent (MODEL_API_KEY). Bisa diganti tanpa mengubah file ini:
@@ -16,7 +26,7 @@
 
 name: ai-review
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -31,6 +41,10 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
+    # Guard (temuan AI review, PR #17): pull_request (beda dari pull_request_target) menjalankan
+    # workflow dari branch PR, jadi secret hanya boleh terpakai bila PR memang dari repo ini sendiri,
+    # bukan fork — mencegah fork PR membaca MODEL_API_KEY lewat workflow yang diubahnya sendiri.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 8
     continue-on-error: true
     env:
@@ -54,7 +68,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Checkout BASE branch (main), bukan branch PR: checklist diambil dari versi yang sudah
-          # disetujui. Bawaan pull_request_target memang base; ditulis eksplisit.
+          # disetujui, bukan versi yang mungkin diubah di branch PR. Bawaan pull_request adalah
+          # HEAD branch PR, jadi ref ini WAJIB ditulis eksplisit (beda dari pull_request_target).
           ref: ${{ github.base_ref }}
           persist-credentials: false
 
