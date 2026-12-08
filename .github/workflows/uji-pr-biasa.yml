@@ -1,0 +1,9 @@
+name: uji-pr-biasa
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  halo:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "halo dari pull_request biasa"
