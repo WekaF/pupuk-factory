@@ -10,13 +10,14 @@ Frontend React (Vite, JavaScript): form rekomendasi dosis pupuk + riwayat. Meman
 | `src/App.jsx` | Halaman utama: form (nama petani, komoditas, luas, hara N/P/K), tombol *Hitung rekomendasi*, pesan hasil/error, daftar riwayat |
 | `src/lib/validasi.mjs` | `validasiForm()`: cek form sebelum dikirim (mengembalikan pesan error atau `null`), daftar `KOMODITAS` + `TINGKAT_HARA` |
 | `src/lib/angka.mjs` | `bacaAngka()`: mengubah teks input menjadi angka (dipakai validasi dan saat mengirim form) |
+| `src/lib/rekomendasi.mjs` | `kirimRekomendasi()`: validasi lalu `POST /rekomendasi`; `formatHasil()`: menyusun pesan dosis + karung |
 | `src/lib/*.test.mjs` | Test dengan `node --test` (tanpa browser) |
 | `vite.config.js` | Konfigurasi Vite (plugin React) |
 
 Logika yang perlu dites ditaruh di `src/lib/*.mjs`, bukan di `App.jsx`, supaya bisa dites tanpa browser.
 
 ## Alur
-1. Pengguna mengisi form → `validasiForm()`; bila ada pesan, ditampilkan dan form tidak dikirim.
+1. Pengguna mengisi form → `kirimRekomendasi()` memanggil `validasiForm()`; bila ada pesan, ditampilkan dan form tidak dikirim.
 2. Form dikirim ke `POST {API}/rekomendasi` (luas lahan dibaca dengan `bacaAngka()`). Bila API membalas error, pesan `data.error` dari backend ditampilkan apa adanya (`Gagal: …`).
 3. Bila berhasil: tampil jumlah karung, form dikosongkan, riwayat dimuat ulang dari `GET {API}/rekomendasi`.
 
