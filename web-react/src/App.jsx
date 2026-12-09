@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { KOMODITAS, TINGKAT_HARA } from "./lib/validasi.mjs";
 import { kirimRekomendasi } from "./lib/rekomendasi.mjs";
 import { susunKartu } from "./lib/kartu.mjs";
+import { susunCatatan } from "./lib/catatan.mjs";
 import { Input } from "./components/ui/input.jsx";
 import { Select } from "./components/ui/select.jsx";
 import { Button } from "./components/ui/button.jsx";
@@ -49,11 +50,23 @@ export default function App() {
   const ubah = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const ubahHara = (k) => (e) => setForm({ ...form, hara_tanah: { ...form.hara_tanah, [k]: e.target.value } });
   const kartu = susunKartu(rekomendasi);
+  const catatan = susunCatatan();
 
   return (
     <main>
       <h1>Rekomendasi Dosis Pupuk</h1>
-      <p style={{ color: "#a00" }}>Angka dosis FIKTIF untuk latihan, bukan rekomendasi agronomi resmi.</p>
+      <Card
+        role="note"
+        aria-label={catatan.judul}
+        style={{ borderColor: "#f0c36d", background: "#fffbeb", marginBottom: 24 }}
+      >
+        <CardHeader>
+          <CardTitle style={{ color: "#8a5a00" }}>{catatan.judul}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p style={{ margin: 0, color: "#8a5a00" }}>{catatan.teks}</p>
+        </CardContent>
+      </Card>
       <form onSubmit={kirim} style={{ display: "grid", gap: 16, marginBottom: 24 }}>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr" }}>
           <label style={gayaBidang}>
