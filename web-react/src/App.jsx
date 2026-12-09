@@ -1,17 +1,22 @@
 import { useEffect, useState } from "react";
 import { KOMODITAS, TINGKAT_HARA } from "./lib/validasi.mjs";
 import { kirimRekomendasi } from "./lib/rekomendasi.mjs";
+import { susunKartu } from "./lib/kartu.mjs";
+import { Input } from "./components/ui/input.jsx";
+import { Select } from "./components/ui/select.jsx";
+import { Button } from "./components/ui/button.jsx";
+import { Card, CardHeader, CardTitle, CardContent } from "./components/ui/card.jsx";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const FORM_KOSONG = { nama_petani: "", komoditas: "padi", luas_ha: "", hara_tanah: { n: "sedang", p: "sedang", k: "sedang" } };
 
 const gayaBidang = { display: "grid", gap: 4 };
 const gayaLabel = { fontSize: 14, fontWeight: 600 };
-const gayaKontrol = { padding: "8px 10px", borderRadius: 6, border: "1px solid #bbb", fontSize: 15 };
 
 export default function App() {
   const [form, setForm] = useState(FORM_KOSONG);
   const [pesan, setPesan] = useState("");
+  const [rekomendasi, setRekomendasi] = useState(null);
   const [daftar, setDaftar] = useState([]);
 
   async function muat() {
@@ -29,18 +34,21 @@ export default function App() {
 
   async function kirim(e) {
     e.preventDefault();
-    const { galat, pesan: pesanHasil } = await kirimRekomendasi({ api: API, form });
+    const { galat, pesan: pesanHasil, data } = await kirimRekomendasi({ api: API, form });
     if (galat) {
       setPesan(galat);
+      setRekomendasi(null);
       return;
     }
     setPesan(pesanHasil);
+    setRekomendasi(data);
     setForm(FORM_KOSONG);
     muat();
   }
 
   const ubah = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const ubahHara = (k) => (e) => setForm({ ...form, hara_tanah: { ...form.hara_tanah, [k]: e.target.value } });
+  const kartu = susunKartu(rekomendasi);
 
   return (
     <main>
@@ -50,31 +58,20 @@ export default function App() {
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr" }}>
           <label style={gayaBidang}>
             <span style={gayaLabel}>Nama petani</span>
-            <input
-              style={gayaKontrol}
-              placeholder="Contoh: Pak Tani"
-              value={form.nama_petani}
-              onChange={ubah("nama_petani")}
-            />
+            <Input placeholder="Contoh: Pak Tani" value={form.nama_petani} onChange={ubah("nama_petani")} />
           </label>
           <label style={gayaBidang}>
             <span style={gayaLabel}>Komoditas</span>
-            <select style={gayaKontrol} value={form.komoditas} onChange={ubah("komoditas")}>
+            <Select value={form.komoditas} onChange={ubah("komoditas")}>
               {KOMODITAS.map((k) => (
                 <option key={k}>{k}</option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         <label style={gayaBidang}>
           <span style={gayaLabel}>Luas lahan (ha)</span>
-          <input
-            style={gayaKontrol}
-            placeholder="Contoh: 1.5"
-            inputMode="decimal"
-            value={form.luas_ha}
-            onChange={ubah("luas_ha")}
-          />
+          <Input placeholder="Contoh: 1.5" inputMode="decimal" value={form.luas_ha} onChange={ubah("luas_ha")} />
         </label>
         <fieldset style={{ border: "1px solid #ddd", borderRadius: 8, padding: 12 }}>
           <legend style={gayaLabel}>Hara tanah (N / P / K)</legend>
@@ -82,20 +79,37 @@ export default function App() {
             {["n", "p", "k"].map((unsur) => (
               <label key={unsur} style={gayaBidang}>
                 <span style={gayaLabel}>{unsur.toUpperCase()}</span>
-                <select style={gayaKontrol} value={form.hara_tanah[unsur]} onChange={ubahHara(unsur)}>
+                <Select value={form.hara_tanah[unsur]} onChange={ubahHara(unsur)}>
                   {TINGKAT_HARA.map((t) => (
                     <option key={t}>{t}</option>
                   ))}
-                </select>
+                </Select>
               </label>
             ))}
           </div>
         </fieldset>
-        <button type="submit" style={{ padding: "10px 16px", fontSize: 15, cursor: "pointer" }}>
-          Hitung rekomendasi
-        </button>
+        <Button type="submit">Hitung rekomendasi</Button>
       </form>
       {pesan && <p role="alert">{pesan}</p>}
+      {kartu.length > 0 && (
+        <section aria-label="Rekomendasi pupuk" style={{ display: "grid", gap: 12, marginBottom: 24 }}>
+          {kartu.map((k) => (
+            <Card key={k.nama}>
+              <CardHeader>
+                <CardTitle>{k.nama}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p style={{ margin: 0 }}>
+                  Dosis: <strong>{k.dosisKg} kg</strong>
+                </p>
+                <p style={{ margin: 0 }}>
+                  Jumlah: <strong>{k.karung} karung</strong> (50 kg)
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </section>
+      )}
       <h2>Riwayat</h2>
       <ul>
         {daftar.map((r) => (
