@@ -1,0 +1,74 @@
+Klasifikasi: {
+  jenis: 'bug',
+  prioritas: 3,
+  judul: '[Bug] GET /rekomendasi/999 mengembalikan 500, seharusnya 404',
+  kriteria: [
+    'GET /rekomendasi/999 → 404 dengan pesan "rekomendasi tidak ditemukan" dan bukan 500',
+    'GET /rekomendasi/1 dengan ID valid → 200 dan mengembalikan data rekomendasi'
+  ],
+  area: 'api-go',
+  siap_agent: true,
+  sumber: 'llm',
+  usage: {
+    completion_tokens: 858,
+    prompt_tokens: 1242,
+    total_tokens: 2100,
+    completion_tokens_details: {
+      accepted_prediction_tokens: null,
+      audio_tokens: null,
+      reasoning_tokens: 748,
+      rejected_prediction_tokens: null
+    },
+    prompt_tokens_details: { audio_tokens: null, cached_tokens: 0 }
+  }
+}
+LINEAR_API_KEY / LINEAR_TEAM_ID kosong → tiket tidak dibuat (mode kering).
+Klasifikasi: {
+  jenis: 'feature',
+  prioritas: 4,
+  judul: '[Fitur] Tombol export riwayat rekomendasi ke CSV',
+  kriteria: [
+    'Di halaman riwayat rekomendasi tersedia tombol export CSV.',
+    'Riwayat rekomendasi kosong → tombol export tidak mengunduh file dan menampilkan informasi bahwa tidak ada data untuk diexport.',
+    'Riwayat berisi minimal 1 rekomendasi → klik tombol export mengunduh file CSV yang memuat baris data riwayat tersebut.',
+    'File CSV hasil export dapat dibuka dan isinya sesuai dengan data riwayat rekomendasi yang ditampilkan.'
+  ],
+  area: 'web-react',
+  siap_agent: true,
+  sumber: 'llm',
+  usage: {
+    completion_tokens: 803,
+    prompt_tokens: 1227,
+    total_tokens: 2030,
+    completion_tokens_details: {
+      accepted_prediction_tokens: null,
+      audio_tokens: null,
+      reasoning_tokens: 644,
+      rejected_prediction_tokens: null
+    },
+    prompt_tokens_details: { audio_tokens: null, cached_tokens: 0 }
+  }
+}
+LINEAR_API_KEY / LINEAR_TEAM_ID kosong → tiket tidak dibuat (mode kering).
+Klasifikasi: {
+  jenis: 'bukan_laporan',
+  prioritas: 4,
+  judul: '[Fitur] Bukan laporan: tes',
+  kriteria: [],
+  area: 'lainnya',
+  siap_agent: false,
+  sumber: 'llm',
+  usage: {
+    completion_tokens: 1063,
+    prompt_tokens: 1218,
+    total_tokens: 2281,
+    completion_tokens_details: {
+      accepted_prediction_tokens: null,
+      audio_tokens: null,
+      reasoning_tokens: 1017,
+      rejected_prediction_tokens: null
+    },
+    prompt_tokens_details: { audio_tokens: null, cached_tokens: 0 }
+  }
+}
+Bukan laporan → tiket tidak dibuat.

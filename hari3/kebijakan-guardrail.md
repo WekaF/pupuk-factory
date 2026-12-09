@@ -6,35 +6,35 @@ Status: **draft**. Kolom **Diisi kapan**: kode langkah pelatihan (⭐ = **minima
 |---|---|---|---|---|
 | Akses | Agent tidak push ke `main`; identitas bot, izin minimum | PAT fine-grained 1 repo / GitHub App | kantor |  |
 | Akses | Agent tidak mengubah file aturan | `opencode.jsonc` + langkah tolak + CODEOWNERS | H3S3-5 (opsional, dari `hasil-audit.md`) |  |
-| Akses | Agent hanya mengerjakan tiket yang ada + terbuka | langkah "Validasi tiket di Linear" (H3S3-4) | **H3S3-5** ⭐ (bukti H3S3-4) |  |
-| Approval | PR agent wajib 1 approval manusia (G2) | branch protection / review checklist | kantor |  |
-| Approval | Tiket dari error produksi diperiksa manusia sebelum agent (gerbang ✋) | `SENTRY_BUTUH_MANUSIA=true` (H3-0.3) | **H3S3-1** ⭐ |  |
+| Akses | Agent hanya mengerjakan tiket yang ada + terbuka | langkah "Validasi tiket di Linear" (H3S3-4) | **H3S3-5** ⭐ (bukti H3S3-4) | Keputusan cek (b): Latihan: key kosong → lanjut + peringatan (secret ini baru dibuat di H2S3-7, repo gak boleh rusak diam-diam gara-gara belum lengkap). Produksi: key kosong → tolak, supaya guardrail gak mati diam-diam. **Bukti nyata celah ini (uji sabotase PPK-1/Done, run 48225557210):** `LINEAR_AGENT_CI_KEY` masih kosong saat diuji → validasi lolos (gagal-terbuka), agent tetap jalan di tiket Done → run terbesar hari ini (masuk 107.287, keluar 6.888, cache 173.568) hanya untuk simpulkan "Tidak ada perubahan" — token kebuang penuh gara-gara 1 secret belum diisi. |
+| Approval | PR agent wajib 1 approval manusia (G2) | branch protection / review checklist | kantor | ❌ belum diaktifkan (audit #18). **Temuan:** repo ini PUBLIC → branch protection sebenarnya **gratis, bisa dipasang sekarang** (beda dari asumsi template "⏸ paket Free + repo privat"). Ditunda sengaja: "require approval" bakal ngeblok merge sendiri (1 orang, gak ada reviewer lain) → ditunda ke kantor saat ada tim untuk saling approve. |
+| Approval | Tiket dari error produksi diperiksa manusia sebelum agent (gerbang ✋) | `SENTRY_BUTUH_MANUSIA=true` (H3-0.3) | **H3S3-1** ⭐ | ⚠️ gerbang teknis ada (bot gak auto-pasang `siap-agent`), tapi urutan hari ini gak bersih: label `siap-agent` sempat dipasang manusia (02:27) **sebelum** bot menulis kriteria asli dari Sentry (03:03, setelah `SENTRY_TOKEN` diisi) — jadi "bot usul → manusia cek → manusia setuju" gak persis terjadi. Kriteria final (dipakai run sukses, PPK-10) masih longgar: "respons yang jelas" tanpa sebut status pasti; 0 komentar di tiket (fitur komentar USULAN bot butuh izin "Create comments" yang sering gak ada, sama seperti temuan Hari 2). Celah: praktik pemeriksaan kriteria lemah meski gerbangnya aktif. |
 | Approval | Deploy produksi wajib persetujuan (G3) | environment protection | sudah terisi · kantor | ⏸ (tidak ada deploy di latihan) |
 | Approval | Temuan AI review berat (panic, keamanan) tidak boleh dilewati: merge ditahan sampai manusia memutuskan | review checklist / status check wajib | sudah terisi (bukti) · aturan: kantor | (bukti H3-0.3: AI review menemukan bug `/terbaru`, PR tetap di-merge) |
-| Biaya | Batas run agent per jam (rate limit pipeline) | `BATAS_DISPATCH_PER_JAM` | **H3S3-1** ⭐ |  |
-| Biaya | Tiket berlabel `siap-agent` lama tidak ikut dipicu saat bot menyala | pemantau Linear (bot) | **H3S3-1** | |
+| Biaya | Batas run agent per jam (rate limit pipeline) | `BATAS_DISPATCH_PER_JAM` | **H3S3-1** ⭐ | ⚠️ `BATAS_DISPATCH_PER_JAM=1` diset di H3-0.3, tapi **sempat diubah manual ke `3`** saat setup ulang (ketahuan via audit H3S3-3, `cek-guardrail.sh` baris #15) — dikembalikan ke `1` setelah ketahuan. Akibatnya PPK-10 bisa dipicu 2× (03:03 gagal, 03:30 sukses) dalam jarak 27 menit tanpa terblokir rem. Celah nyata: rem biaya cuma angka di `.env` laptop, gak ada alarm kalau diubah diam-diam — audit otomatis (H3S3-3) adalah satu-satunya cara ketahuan, dan itu cuma kalau dijalankan. |
+| Biaya | Tiket berlabel `siap-agent` lama tidak ikut dipicu saat bot menyala | pemantau Linear (bot) | **H3S3-1** | tidak bisa dibuktikan hari ini: `bot.log` kosong/gak ada (bot dijalankan tanpa `tee` ke file di terminal kamu) → log live cuma tampil di terminal, gak tersimpan. Celah ini sama dengan yang sudah dicatat di baris Audit: log bot hanya hidup selama terminal terbuka. |
 | Biaya | Batas waktu + satu run per tiket | `timeout-minutes`, `concurrency` | H3S3-5 (opsional) |  |
 | Biaya | Batas token per panggilan | `MAX_TOKENS`, `MAX_DIFF_BYTES` | H3S3-5 (opsional) |  |
 | Biaya | Budget per squad + rate limit per pengguna | penyedia model / gateway klien | kantor |  |
 | Biaya | Biaya tiap run tercatat | jejak token di PR + komentar gagal | H3S3-5 (opsional, bukti H3S2) |  |
-| Secret | Secret hanya di Secrets / `.env` (tidak di repo, chat, log) | GitHub Secrets, `.gitignore`, `read -rsp` | **H3S3-5** ⭐ (audit + cek bersih H3S3-2) |  |
+| Secret | Secret hanya di Secrets / `.env` (tidak di repo, chat, log) | GitHub Secrets, `.gitignore`, `read -rsp` | **H3S3-5** ⭐ (audit + cek bersih H3S3-2) | ⚠️ sebagian: audit #13 (`.env` gak di-commit) + #14 (0 pola token di repo) ✅ · `hari3/` ✓ bersih (H3S3-2). **Tapi gak sepenuhnya benar**: 3× secret nilai asli sempat ke-print ke chat sesi ini sendiri (bukan ke repo) — 2× dari `triage/.env`/`catatan-akun.md` dibaca langsung pakai `Read` tanpa filter panjang. Celah manusia (saya), bukan celah sistem; direkomendasikan rotasi token yang sempat terekspos. |
 | Secret | Tiap secret punya pemilik, cakupan, tanggal kedaluwarsa | `inventaris-secret.md` | H3S3-2 (inventaris) · lengkap di kantor |  |
 | Keamanan | Teks dari luar (tiket, Slack) tidak dieksekusi | `env:` di workflow, validasi kode di triage | H3S3-5 (opsional, dari audit) |  |
 | Keamanan | Instruksi sisipan di laporan ditolak | `triage/prompt.md` + kode | kantor (bukti uji Hari 2) |  |
 | Data | Model yang boleh menerima kode/data internal: ______ | kebijakan data klien | kantor (kebijakan data) |  |
 | Data | Data pribadi tidak masuk log/tiket | steering + review | kantor |  |
-| Audit | Setiap perubahan agent bisa ditelusuri: tiket → run → commit bot → PR → review → merge | Linear + Actions + PR | **H3S3-1** ⭐ |  |
+| Audit | Setiap perubahan agent bisa ditelusuri: tiket → run → commit bot → PR → review → merge | Linear + Actions + PR | **H3S3-1** ⭐ | ✅ Sentry *first seen* 02:25 UTC → tiket PPK-10 (Sentry) 02:25 → label `siap-agent` manusia 02:27 → bot lengkapi kriteria+stack 03:03 → run gagal 48217957747 (bentrok branch, 03:03-03:07) → manusia reset label 03:29 → run sukses 48221418475 (03:30-03:33) → commit oleh `agent-bot` → PR #24 dibuat 03:33 oleh `WekaF` (PAT) + AI review → merge manusia (`WekaF`) 03:34 → Linear Done otomatis ±03:34. **Celah:** isi percakapan agent (OpenCode) gak tersimpan permanen · log bot cuma live di terminal (gak ada file) · komentar "kriteria USULAN" bot gagal terkirim (izin key kurang) · run gagal tetap "kelihatan" PR dibuat di skrip pencari run (heuristik salah baca log push yang gagal). |
 
 ## Area wajib manusia / dilarang untuk agent (isi)
 | Area / jenis perubahan | Wajib manusia (G1) | Dilarang untuk agent | Alasan |
 |---|---|---|---|
 | `.github/`, AGENTS.md, `opencode.jsonc` | | ✅ | aturan penilai tidak boleh diubah yang dinilai |
-| Dependency baru (`go.mod`, `package.json`) | | | |
-| Migrasi data / skema | | | |
-| | | | |
+| Dependency baru (`go.mod`, `package.json`) | ✅ | | nambah dependency = biaya lisensi + risiko supply chain baru; `AGENTS.md` sudah melarang agent nambah tanpa disebut di tiket, tapi belum dicek otomatis (celah: audit gak punya baris untuk ini) |
+| Migrasi data / skema | ✅ | ✅ | tidak reversible di data produksi nyata; perlu backup + review manual sebelum jalan, bukan sekadar approval PR biasa |
+| Secret/token baru (buat key, isi `.env`/GitHub Secrets) | ✅ | ✅ | agent gak boleh pegang kredensial buat bikin kredensial lain (bukti hari ini: `LINEAR_AGENT_CI_KEY` yang ketinggalan justru karena langkah manusia yang terlewat, bukan agent) |
 
 ## Gerbang yang boleh dilonggarkan nanti (syarat, lihat tangga otonomi di `roadmap-rollout.md`)
-- …
+- Gerbang ✋ tahap ⑧ (error produksi → tiket) boleh dilepas (`SENTRY_BUTUH_MANUSIA` kembali `false`) bila **≥ 9 dari 10** tiket Sentry terakhir kriterianya tidak perlu diedit manusia **dan** PR agent-nya merged tanpa revisi; dinaikkan lagi (gerbang dipasang) bila ada 1 PR salah arah. Bukti hari ini (n=1, PPK-10): kriteria **tidak** diedit manusia sama sekali walau masih longgar → belum cukup data untuk melepas gerbang, baru 1 sampel.
 
 ---
 
