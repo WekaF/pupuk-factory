@@ -1,0 +1,22 @@
+pr,tiket,status_pr,komponen,model,token_masuk,token_keluar,token_berpikir,cache_baca,catatan
+9,UJI-1,ditutup,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+10,UJI-1,ditutup,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+11,PPK-5,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+12,PPKG-4,ditutup,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+17,,merged,ai-review,deepseek-v4.1-flash-1017,2370,3340,2969,,
+17,,merged,ai-review,deepseek-v4.1-flash-1017,2505,3507,3076,,review ke-2 (rerun/commit baru)
+17,,merged,ai-review,deepseek-v4.1-flash-1017,2694,2592,2126,,review ke-3 (rerun/commit baru)
+18,,merged,ai-review,deepseek-v4.1-flash-1017,15374,8192,7636,,
+19,PPK-7,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+19,PPK-7,merged,ai-review,deepseek-v4.1-flash-1017,2561,1577,1029,,
+20,,merged,ai-review,deepseek-v4.1-flash-1017,22561,8192,8153,,
+21,,merged,ai-review,deepseek-v4.1-flash-1017,2384,1092,516,,
+22,,merged,ai-review,deepseek-v4.1-flash-1017,22561,8192,8192,,
+23,PPK-10,ditutup,agent,deepseek-v4.1-flash-1017,43029,1196,45,62720,
+23,PPK-10,ditutup,ai-review,deepseek-v4.1-flash-1017,2308,822,304,,
+24,PPK-10,merged,agent,deepseek-v4.1-flash-1017,60860,3462,1004,168320,
+24,PPK-10,merged,ai-review,deepseek-v4.1-flash-1017,2287,2121,1743,,
+25,,merged,ai-review,deepseek-v4.1-flash-1017,2402,2838,2436,,
+,,-,triage,deepseek-v4.1-flash-1017,1242,858,748,0,mode kering (uji)
+,,-,triage,deepseek-v4.1-flash-1017,1227,803,644,0,mode kering (uji)
+,,-,triage,deepseek-v4.1-flash-1017,1218,1063,1017,0,mode kering (uji)
